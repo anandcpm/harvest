@@ -7,7 +7,7 @@ An educational, browser-based planner that estimates how selling an ETF or mutua
 ## Run locally
 
 ```bash
-python3 -m http.server 4173 --bind 127.0.0.1
+python3 serve.py
 ```
 
 Then open http://localhost:4173. The app has no build step or runtime dependencies, but it uses JavaScript modules, so opening `index.html` directly won't work.
