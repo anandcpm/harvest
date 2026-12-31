@@ -429,29 +429,25 @@ summary {
   white-space: nowrap;
 }
 .wash {
-  margin: 0 24px 20px;
-  padding: 16px 18px;
+  margin: 0 24px 18px;
+  padding: 12px 16px;
   border: 1px solid #e9dcb7;
   border-radius: 10px;
   background: #fff9e9;
-  font-size: 14px;
+  font-size: 13px;
 }
 .wash legend {
   float: left;
   width: 100%;
   padding: 0;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   color: #725314;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
 }
 .wash legend + p {
   clear: both;
-  margin-bottom: 12px;
-}
-.wash-status {
-  margin: 10px 0 0;
-  font-weight: 600;
+  margin-bottom: 10px;
 }
 .seg {
   display: inline-flex;
@@ -527,47 +523,189 @@ summary {
   background: #eaf1f4;
   font-size: 15px;
 }
-.waterfall {
-  padding: 4px 24px 24px;
+
+/* The loss, split into the places it goes */
+.flow {
+  padding: 22px 24px 4px;
 }
-.waterfall ol {
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
+.flow h3 {
+  margin-bottom: 2px;
 }
-.waterfall li + li {
-  margin-top: 16px;
-}
-.step-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 15px;
-  font-weight: 650;
-}
-.track {
-  position: relative;
-  height: 14px;
-  margin: 5px 0;
-  border-radius: 4px;
-  background: #edf1f2;
-}
-.track i {
-  position: absolute;
-  height: 100%;
-  border-radius: 4px;
-  background: #3f8a6c;
-}
-.track .later {
-  background: repeating-linear-gradient(135deg, #71848d 0 5px, #a3b1b7 5px 9px);
-}
-.waterfall li p {
-  margin: 0;
+.flow > p {
+  margin-bottom: 18px;
   color: var(--muted);
   font-size: 14px;
 }
-.unused .step-heading {
+.flow-chart {
+  --loss: 116px;
+  --ends: 212px;
+  position: relative;
+}
+.flow-loss {
+  position: absolute;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--loss);
+  padding: 6px;
+  border-radius: 10px 0 0 10px;
+  background: var(--red);
+  color: white;
+  text-align: center;
+  line-height: 1.25;
+}
+.flow-loss strong {
+  max-width: 100%;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.flow-loss.wide strong {
+  font-size: 16px;
+}
+.flow-chart svg {
+  position: absolute;
+  left: var(--loss);
+  width: calc(100% - var(--loss) - var(--ends));
+  height: 100%;
+}
+.flow-chart .pour {
+  animation: pour 0.9s ease-out;
+}
+@keyframes pour {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.long {
+  --stream: #137b5b;
+}
+.short {
+  --stream: #7a5ab5;
+}
+.income {
+  --stream: #b97a10;
+}
+.later,
+.held {
+  --stream: #71848d;
+}
+.ribbon {
+  fill: var(--stream);
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}
+.flow-ends {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-ends li {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: var(--ends);
+}
+.flow-ends i {
+  flex: 0 0 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--stream);
+}
+/* Stripes mark the part with no effect this year, so it doesn't rely on color. */
+.flow-ends .later i,
+.flow-ends .held i {
+  background: repeating-linear-gradient(135deg, #71848d 0 4px, #c3cdd1 4px 7px);
+}
+.flow-ends div {
+  min-width: 0;
+  line-height: 1.3;
+}
+.flow-ends strong,
+.flow-ends span,
+.flow-ends em {
+  display: block;
+}
+.flow-ends strong {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.flow-ends span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.flow-ends em {
   color: var(--muted);
+  font-size: 13px;
+  font-style: normal;
+}
+.flow-chart:has(li.long:hover) .ribbon:not(.long),
+.flow-chart:has(li.short:hover) .ribbon:not(.short),
+.flow-chart:has(li.income:hover) .ribbon:not(.income),
+.flow-chart:has(li.later:hover) .ribbon:not(.later) {
+  opacity: 0.1;
+}
+
+/* Hold or harvest */
+.taxbars {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(72px, auto);
+  align-items: center;
+  gap: 10px 14px;
+  padding: 4px 24px 20px;
+  font-weight: 650;
+}
+.taxbars strong {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  text-align: right;
+}
+.taxtrack {
+  position: relative;
+  height: 26px;
+  background: linear-gradient(#8a9aa2, #8a9aa2) center / 1px 100% no-repeat;
+}
+.taxtrack i {
+  position: absolute;
+  height: 100%;
+  background: #8a9aa2;
+}
+.taxtrack .adds {
+  border-radius: 0 4px 4px 0;
+}
+.taxtrack .lowers {
+  border-radius: 4px 0 0 4px;
+}
+#sell-bar {
+  background: var(--forest);
+}
+.taxaxis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.every {
+  border-top: 1px solid var(--line);
+}
+.every summary {
+  padding: 13px 24px;
+  font-size: 14px;
+}
+.every p {
+  padding: 0 24px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 /* Sections below the planner */
@@ -618,11 +756,6 @@ tbody tr:last-child > * {
   margin-bottom: 2px;
   font-size: 15px;
 }
-.figure {
-  font-size: 26px;
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-}
 .scenario p {
   margin: 6px 0 0;
   color: var(--muted);
@@ -632,25 +765,13 @@ tbody tr:last-child > * {
   padding: 18px 24px;
 }
 .more ul,
-.risk ul,
 .soon ul {
   margin: 12px 0 0;
   padding-left: 22px;
 }
 .more li,
-.risk li,
 .soon li {
   margin: 8px 0;
-}
-.risk {
-  padding: 23px 25px;
-  border: 1px solid #e9dcb7;
-  border-radius: 12px;
-  background: #fff9e9;
-}
-.risk h2 {
-  color: #725314;
-  font-size: 20px;
 }
 .soon {
   padding: 40px 39px;
@@ -791,8 +912,16 @@ footer {
   .explain-box {
     margin-inline: 12px;
   }
-  .waterfall {
+  .flow,
+  .taxbars {
     padding-inline: 17px;
+  }
+  .flow-chart {
+    --loss: 82px;
+    --ends: 178px;
+  }
+  .flow-loss strong {
+    font-size: 17px;
   }
   .metricstrip {
     grid-template-columns: minmax(0, 1fr);
@@ -813,8 +942,7 @@ footer {
   .soon {
     padding: 24px 19px;
   }
-  .more,
-  .risk {
+  .more {
     padding: 17px;
   }
   table,
@@ -858,6 +986,22 @@ footer {
   }
 }
 @media (max-width: 359px) {
+  .flow-chart {
+    --loss: 70px;
+    --ends: 146px;
+  }
+  .flow-ends li {
+    gap: 8px;
+  }
+  .flow-loss {
+    padding: 2px;
+  }
+  .flow-loss strong {
+    font-size: 14px;
+  }
+  .flow-loss.wide strong {
+    font-size: 11px;
+  }
   .brandmark {
     display: none;
   }
@@ -871,5 +1015,8 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .flow-chart .pour {
+    animation: none;
   }
 }

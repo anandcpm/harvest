@@ -79,9 +79,7 @@
           <form class="panel" id="planner-form" novalidate autocomplete="off">
             <div class="panel-head">
               <h2>Pick a scenario</h2>
-              <p>
-                This example uses made-up prices, not live quotes. Change any value to try your own.
-              </p>
+              <p>Made-up prices, not live quotes. Change anything.</p>
               <div class="examples" role="group" aria-label="Load an example">
                 <span>Try:</span>
                 <button type="button" data-example="longGains">Long-term gains</button>
@@ -227,10 +225,7 @@
               </fieldset>
               <fieldset>
                 <legend>Your other gains this year</legend>
-                <p class="hint group-note">
-                  Net gains already realized from other sales. Enter a net loss as a negative
-                  number.
-                </p>
+                <p class="hint group-note">From other sales. Enter a net loss as a negative.</p>
                 <div class="fieldgrid">
                   <div class="field">
                     <label for="otherShortNet">Short-term gains</label>
@@ -264,9 +259,7 @@
               </fieldset>
               <fieldset>
                 <legend>Your tax rates</legend>
-                <p class="hint group-note">
-                  Your federal marginal rates. Short-term gains are taxed at the ordinary rate.
-                </p>
+                <p class="hint group-note">Short-term gains use the ordinary rate.</p>
                 <div class="fieldgrid">
                   <div class="field full">
                     <label for="filingStatus">Filing status</label>
@@ -388,12 +381,12 @@
                 <span class="tag" id="term-tag"></span>
               </div>
               <fieldset class="wash" id="wash-box">
-                <legend>Have you checked for a wash sale?</legend>
+                <legend>Wash sale check</legend>
                 <p id="wash-window"></p>
                 <div class="seg">
                   <label>
                     <input type="radio" name="washSale" value="unreviewed" />
-                    <span>Not reviewed</span>
+                    <span>Not checked</span>
                   </label>
                   <label>
                     <input type="radio" name="washSale" value="none" />
@@ -404,7 +397,6 @@
                     <span>Known wash sale</span>
                   </label>
                 </div>
-                <p class="wash-status" id="wash-status"></p>
               </fieldset>
               <div class="metricstrip">
                 <div class="metric">
@@ -421,66 +413,55 @@
                   <em id="tax-note"></em>
                 </div>
               </div>
-              <p class="explain-box" id="summary" role="status"></p>
-              <div class="waterfall" id="waterfall">
-                <h3 id="waterfall-title"></h3>
-                <ol id="waterfall-rows"></ol>
+              <div class="flow" id="flow">
+                <h3 id="flow-title"></h3>
+                <p id="flow-note"></p>
+                <div class="flow-chart" id="flow-chart"></div>
               </div>
+              <p class="explain-box" id="summary" role="status"></p>
             </section>
             <section class="panel" id="compare">
               <div class="panel-head">
-                <h2>Hold or harvest</h2>
-                <p id="compare-intro"></p>
+                <h2 id="compare-title"></h2>
               </div>
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">This tax year</th>
-                    <th scope="col">Hold</th>
-                    <th scope="col">Sell</th>
-                    <th scope="col">Difference</th>
-                  </tr>
-                </thead>
-                <tbody id="compare-rows"></tbody>
-              </table>
+              <div class="taxbars">
+                <span>Hold</span>
+                <div class="taxtrack" aria-hidden="true"><i id="hold-bar"></i></div>
+                <strong id="hold-tax"></strong>
+                <span>Harvest</span>
+                <div class="taxtrack" aria-hidden="true"><i id="sell-bar"></i></div>
+                <strong id="sell-tax"></strong>
+                <div class="taxaxis" aria-hidden="true">
+                  <span>Lowers your tax</span>
+                  <span>Adds to your tax</span>
+                </div>
+              </div>
+              <details class="every">
+                <summary>See every number</summary>
+                <p id="compare-intro"></p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">This tax year</th>
+                      <th scope="col">Hold</th>
+                      <th scope="col">Harvest</th>
+                      <th scope="col">Difference</th>
+                    </tr>
+                  </thead>
+                  <tbody id="compare-rows"></tbody>
+                </table>
+              </details>
             </section>
           </div>
         </div>
-        <section class="section" id="figures">
-          <div class="section-head"><h2>Four numbers, four meanings</h2></div>
-          <div class="four">
-            <div class="panel scenario">
-              <h3>Sale proceeds</h3>
-              <strong class="figure" id="fig-proceeds"></strong>
-              <p>Cash from the sale, after costs. This is your own money coming back.</p>
-            </div>
-            <div class="panel scenario">
-              <h3>Harvested loss</h3>
-              <strong class="figure" id="fig-loss"></strong>
-              <p>
-                How far proceeds fall below your cost basis. This is what goes on your tax return.
-              </p>
-            </div>
-            <div class="panel scenario">
-              <h3>Tax reduction</h3>
-              <strong class="figure" id="fig-tax"></strong>
-              <p>
-                The estimated change in this year’s federal tax. It is a fraction of the loss, not
-                the whole amount.
-              </p>
-            </div>
-            <div class="panel scenario">
-              <h3>Added carryforward</h3>
-              <strong class="figure" id="fig-carry"></strong>
-              <p>Loss left for future years. It is not a tax saving until it offsets something.</p>
-            </div>
-          </div>
-        </section>
-
         <section class="section">
           <details class="panel more">
             <summary>What this estimate assumes</summary>
             <ul>
+              <li>
+                A loss offsets gains of its own type first, then the other type, then ordinary
+                income. Whatever is left carries forward.
+              </li>
               <li>
                 You have enough ordinary taxable income to use the full deduction. If your taxable
                 income is low or negative, the deduction may be worth less and the carryforward may
@@ -510,29 +491,29 @@
             </ul>
           </details>
         </section>
-        <section class="section risk">
+        <section class="section">
           <h2>Before you sell</h2>
-          <ul>
-            <li>
-              <strong>Check every account for wash sales.</strong>
-              Buying a substantially identical investment within 30 days before or after the sale
-              can disallow the loss. That includes reinvested dividends, IRA purchases and your
-              spouse’s purchases.
-            </li>
-            <li>
-              <strong>Harvesting may only delay the tax.</strong>
-              If you buy a replacement at a lower price, its lower cost basis can mean a larger
-              taxable gain later.
-            </li>
-            <li>
-              <strong>A replacement can behave differently.</strong>
-              Another fund may change your risk, costs and returns.
-            </li>
-            <li>
-              <strong>Put the investment decision first.</strong>
-              A tax benefit alone is rarely a good reason to sell.
-            </li>
-          </ul>
+          <div class="four">
+            <div class="panel scenario">
+              <h3>Check every account</h3>
+              <p>
+                Reinvested dividends, IRA purchases and your spouse’s purchases can all trigger a
+                wash sale.
+              </p>
+            </div>
+            <div class="panel scenario">
+              <h3>Tax may only be delayed</h3>
+              <p>A cheaper replacement has a lower cost basis, so a later gain can be larger.</p>
+            </div>
+            <div class="panel scenario">
+              <h3>Replacements differ</h3>
+              <p>Another fund can change your risk, costs and returns.</p>
+            </div>
+            <div class="panel scenario">
+              <h3>Investment first</h3>
+              <p>A tax benefit alone is rarely a good reason to sell.</p>
+            </div>
+          </div>
         </section>
         <div class="sources">
           Learn more:

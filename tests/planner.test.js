@@ -104,6 +104,38 @@ test('a gain is shown as a tax increase, not a harvest', () => {
   type('currentPrice', '120');
   assert.equal(text('tax-label'), 'Estimated tax increase');
   assert.equal(text('tax'), '$300');
-  assert.equal($('waterfall').hidden, true);
+  assert.equal($('flow').hidden, true);
   assert.equal($('wash-box').hidden, true);
+});
+
+/** The chart as text: one line per stream. */
+const streams = () =>
+  [...document.querySelectorAll('.flow-ends div')].map((end) =>
+    [...end.children].map((part) => part.textContent).join(' | '),
+  );
+
+test('the chart splits the whole loss and leaves out unused destinations', () => {
+  $('reset').click();
+  assert.deepEqual(streams(), [
+    '$2,000 | Offsets long-term gains | $300 less tax at 15%',
+    '$3,000 | Reduces ordinary income | $720 less tax at 24%',
+    '$5,000 | Carries forward to 2027 | Not a tax saving yet'.replace(
+      '2027',
+      `${new Date().getFullYear() + 1}`,
+    ),
+  ]);
+  assert.equal(document.querySelectorAll('.ribbon').length, 3);
+});
+
+test('a known wash sale shows the loss on hold, with no tax saving', () => {
+  chooseWashSale('known');
+  assert.deepEqual(streams(), ['$3,000 | May not count this year | No estimate']);
+  assert.equal($('compare').hidden, true);
+});
+
+test('hold and harvest bars sit on opposite sides of zero', () => {
+  assert.equal($('hold-tax').textContent, '+$300');
+  assert.equal($('hold-bar').className, 'adds');
+  assert.equal($('sell-tax').textContent, '−$240');
+  assert.equal($('sell-bar').className, 'lowers');
 });

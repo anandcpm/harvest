@@ -1,18 +1,12 @@
 import { firstLongTermDate, isCalendarDate, washSaleWindow } from '../domain/dates.js';
-import { deductionLimit } from '../domain/tax.js';
 import { $, make } from './dom.js';
-import { longDate, money, percent, signedMoney } from './format.js';
+import { renderFlow, renderTaxBars } from './flow.js';
+import { longDate, money, percent, shortDate, signedMoney } from './format.js';
 
 /** @typedef {import('../domain/types.js').Scenario} Scenario */
 /** @typedef {import('../domain/types.js').Evaluation} Evaluation */
 /** @typedef {import('../domain/types.js').Estimate} Estimate */
 /** @typedef {import('../domain/types.js').WashSaleStatus} WashSaleStatus */
-
-const WASH_STATUS = {
-  unreviewed: 'Until you check, treat every result below as conditional.',
-  none: 'Results assume the full loss is deductible.',
-  known: 'No estimate is shown, because some or all of this loss may not be deductible now.',
-};
 
 /** @param {string} id @param {string} text */
 const setText = (id, text) => {
@@ -35,27 +29,25 @@ export function renderResults(scenario, result, washSale) {
   $('wash-box').hidden = !isLoss || result.blocked === 'retirement';
   if (isLoss) {
     const { from, to } = washSaleWindow(scenario.saleDate);
-    setText(
-      'wash-window',
-      `Look for purchases of the same or a substantially identical investment from ${longDate(from)} to ${longDate(to)}, in every account, including your IRA and your spouse’s.`,
-    );
     const keepsRecentShares =
       scenario.lot.acquiredOn >= from && scenario.sharesToSell < scenario.lot.shares;
     setText(
-      'wash-status',
-      WASH_STATUS[washSale] +
-        (keepsRecentShares && washSale !== 'known'
-          ? ' You bought this lot within 30 days of the sale and are keeping part of it, so check those shares too.'
-          : ''),
+      'wash-window',
+      `Bought the same or a substantially identical fund from ${shortDate(from)} to ${shortDate(to)}? Check every account, including your IRA and your spouse’s.${
+        keepsRecentShares
+          ? ' You’re also keeping shares bought within 30 days of this sale, so count those.'
+          : ''
+      }`,
     );
   }
 
   renderMetrics(result);
   setText('summary', summarize(scenario, result));
 
+  const isHeld = isLoss && result.blocked === 'washSale';
   $('compare').hidden = !estimate;
-  $('waterfall').hidden = !estimate?.allocation;
-  $('figures').hidden = !estimate?.allocation;
+  $('flow').hidden = !estimate?.allocation && !isHeld;
+  if (isHeld) renderHeldLoss(result);
   if (!result || !estimate) return;
   renderComparison(scenario, result, estimate);
   if (estimate.allocation) renderAllocation(scenario, result, estimate, estimate.allocation);
@@ -103,9 +95,9 @@ function summarize(scenario, result) {
   if (!result) return 'Complete the highlighted fields to see an estimate.';
   const { realized, character } = result.position;
   if (result.blocked === 'retirement')
-    return 'Losses inside a retirement account can’t be harvested. Choose a taxable account to see an estimate. Purchases in a retirement account can still cause a wash sale elsewhere.';
+    return 'Losses inside a retirement account can’t be harvested. Choose a taxable account.';
   if (result.blocked === 'washSale')
-    return 'A wash sale can disallow all or part of the loss for now. The disallowed amount is usually added to the cost basis of the replacement shares, but not when they are bought in an IRA. Harvest doesn’t calculate these adjustments.';
+    return 'A wash sale can disallow some or all of this loss for now, and usually adds it to the cost basis of the replacement shares, but not in an IRA. Harvest doesn’t calculate that.';
 
   const { taxReduction = 0, allocation } = result.estimate ?? {};
   const year = scenario.saleDate.slice(0, 4);
@@ -119,94 +111,71 @@ function summarize(scenario, result) {
         ? `Your ${year} federal tax would be an estimated ${money(-taxReduction)} higher than if you hold.`
         : `Your other losses absorb it, so your estimated ${year} federal tax doesn’t change.`
     }`;
-  const condition = result.conditional ? ', if the loss is deductible' : '';
   if (taxReduction > 0)
-    return `${outcome} Your ${year} federal tax would be an estimated ${money(taxReduction)} lower than if you hold${condition}.`;
-  return `${outcome} Your estimated ${year} federal tax doesn’t change.${
-    allocation?.carryforward ? ' The loss is carried forward to later years.' : ''
+    return `${result.conditional ? 'If no wash sale applies, selling' : 'Selling'} lowers your ${year} federal tax by an estimated ${money(taxReduction)}.`;
+  return `Selling doesn’t change your estimated ${year} federal tax.${
+    allocation?.carryforward ? ' The loss carries forward to later years.' : ''
   }`;
 }
 
+/** @param {Evaluation} result */
+function describeGap({ position: { proceeds, realized } }) {
+  return `${money(proceeds - realized)} cost basis − ${money(proceeds)} sale proceeds = ${money(-realized)} loss`;
+}
+
+/** @param {Evaluation} result */
+function renderHeldLoss(result) {
+  const loss = -result.position.realized;
+  setText('flow-title', 'Your loss may be on hold');
+  setText('flow-note', describeGap(result));
+  renderFlow(loss, [
+    { kind: 'held', amount: loss, label: 'May not count this year', effect: 'No estimate' },
+  ]);
+}
+
 /**
- * Each bar starts where the one above it ended, so the steps visibly use up the loss.
- *
  * @param {Scenario} scenario
  * @param {Evaluation} result
  * @param {Estimate} estimate
  * @param {import('../domain/types.js').Allocation} allocation
  */
-function renderAllocation(
-  scenario,
-  { position },
-  { baseline, proposed, taxReduction },
-  allocation,
-) {
-  const loss = -position.realized;
-  const isLong = position.character === 'long';
+function renderAllocation(scenario, result, { baseline, proposed }, allocation) {
   const year = Number(scenario.saleDate.slice(0, 4));
+  /** @param {number} saved @param {number} rate */
+  const effect = (saved, rate) => `${money(saved)} less tax at ${percent(rate)}`;
+  /** @type {import('./flow.js').Stream} */
+  const long = {
+    kind: 'long',
+    amount: allocation.longGains,
+    label: 'Offsets long-term gains',
+    effect: effect(baseline.taxOnLong - proposed.taxOnLong, scenario.longTermRate),
+  };
+  /** @type {import('./flow.js').Stream} */
+  const short = {
+    kind: 'short',
+    amount: allocation.shortGains,
+    label: 'Offsets short-term gains',
+    effect: effect(baseline.taxOnShort - proposed.taxOnShort, scenario.ordinaryRate),
+  };
 
-  /** @param {'short' | 'long'} type @param {string} note */
-  const gains = (type, note) => ({
-    label: `Offsets ${type}-term gains`,
-    amount: type === 'short' ? allocation.shortGains : allocation.longGains,
-    saved:
-      type === 'short'
-        ? baseline.taxOnShort - proposed.taxOnShort
-        : baseline.taxOnLong - proposed.taxOnLong,
-    rate: type === 'short' ? scenario.ordinaryRate : scenario.longTermRate,
-    note,
-    later: false,
-  });
-  const sameType = `${isLong ? 'Long' : 'Short'}-term losses go against ${isLong ? 'long' : 'short'}-term gains first.`;
-  const crossOver = 'Any loss left over crosses to the other type.';
-  const steps = [
-    gains(isLong ? 'long' : 'short', sameType),
-    gains(isLong ? 'short' : 'long', crossOver),
+  setText('flow-title', 'Where your loss goes');
+  setText('flow-note', describeGap(result));
+  renderFlow(-result.position.realized, [
+    // Losses offset gains of their own type first.
+    ...(result.position.character === 'long' ? [long, short] : [short, long]),
     {
-      label: 'Reduces ordinary income',
+      kind: 'income',
       amount: allocation.deduction,
-      saved: baseline.taxFromDeduction - proposed.taxFromDeduction,
-      rate: scenario.ordinaryRate,
-      note: `Limited to ${money(deductionLimit(scenario.filingStatus))} a year in total.`,
-      later: false,
+      label: 'Reduces ordinary income',
+      effect: effect(baseline.taxFromDeduction - proposed.taxFromDeduction, scenario.ordinaryRate),
     },
     {
-      label: `Carries forward to ${year + 1}`,
+      kind: 'later',
       amount: allocation.carryforward,
-      saved: 0,
-      rate: 0,
-      note: 'Available for later years. No tax effect this year.',
-      later: true,
+      label: `Carries forward to ${year + 1}`,
+      effect: 'Not a tax saving yet',
     },
-  ];
-
-  setText('waterfall-title', `Where the ${money(loss)} loss goes`);
-  let used = 0;
-  $('waterfall-rows').replaceChildren(
-    ...steps.map((step) => {
-      const row = make('li', '', step.amount ? '' : 'unused');
-      const heading = make('div', '', 'step-heading');
-      heading.append(make('span', step.label), make('strong', money(step.amount)));
-      const track = make('div', '', 'track');
-      track.setAttribute('aria-hidden', 'true');
-      const bar = make('i', '', step.later ? 'later' : '');
-      bar.style.left = `${(used / loss) * 100}%`;
-      bar.style.width = `${(step.amount / loss) * 100}%`;
-      track.append(bar);
-      used += step.amount;
-      const effect =
-        step.amount && !step.later
-          ? ` ${money(step.amount)} × ${percent(step.rate)} = ${money(step.saved)} less tax.`
-          : '';
-      row.append(heading, track, make('p', step.note + effect));
-      return row;
-    }),
-  );
-
-  setText('fig-proceeds', money(position.proceeds));
-  setText('fig-loss', money(loss));
-  setText('fig-tax', money(taxReduction));
-  setText('fig-carry', money(allocation.carryforward));
+  ]);
 }
 
 /**
@@ -215,11 +184,14 @@ function renderAllocation(
  * @param {Estimate} estimate
  */
 function renderComparison(scenario, { position, conditional }, { baseline, proposed }) {
-  const nextYear = Number(scenario.saleDate.slice(0, 4)) + 1;
+  const year = Number(scenario.saleDate.slice(0, 4));
+  const nextYear = year + 1;
+  setText('compare-title', `Your ${year} tax: hold or harvest`);
+  renderTaxBars(baseline.tax, proposed.tax);
   setText(
     'compare-intro',
     `Totals after netting your other gains and losses.${
-      conditional ? ' The Sell column assumes the loss is deductible.' : ''
+      conditional ? ' The Harvest column assumes the loss is deductible.' : ''
     }`,
   );
   /** @type {[string, number, number][]} */
@@ -240,7 +212,7 @@ function renderComparison(scenario, { position, conditional }, { baseline, propo
       row.append(heading);
       for (const [column, text] of [
         ['Hold', money(hold)],
-        ['Sell', money(sell)],
+        ['Harvest', money(sell)],
         ['Difference', signedMoney(sell - hold)],
       ]) {
         const cell = make('td', text);

@@ -20,3 +20,11 @@ export const longDate = (isoDate) =>
     timeZone: 'UTC',
     dateStyle: 'medium',
   });
+
+/** @param {string} isoDate */
+export const shortDate = (isoDate) =>
+  new Date(`${isoDate}T00:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+  });
