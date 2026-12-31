@@ -417,7 +417,7 @@ summary {
   gap: 10px;
 }
 .results-head h2 {
-  margin: 0;
+  margin-bottom: 2px;
 }
 .tag {
   padding: 6px 12px;
@@ -489,7 +489,7 @@ summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1px;
-  border-block: 1px solid var(--line);
+  border-top: 1px solid var(--line);
   background: var(--line);
 }
 .metric {
@@ -898,6 +898,10 @@ footer {
   }
   .panel-head {
     padding: 19px 17px 14px;
+  }
+  .results-head {
+    flex-direction: column-reverse;
+    align-items: flex-start;
   }
   .inputs {
     padding: 0 17px 18px;

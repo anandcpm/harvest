@@ -46,6 +46,7 @@ export function renderResults(scenario, result, washSale) {
 
   const isHeld = isLoss && result.blocked === 'washSale';
   $('compare').hidden = !estimate;
+  $('condition').hidden = !result?.conditional;
   $('flow').hidden = !estimate?.allocation && !isHeld;
   if (isHeld) renderHeldLoss(result);
   if (!result || !estimate) return;

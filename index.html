@@ -374,55 +374,14 @@
               <strong id="peek-value"></strong>
             </a>
           </form>
-          <div class="results-column">
-            <section class="panel" id="results" aria-labelledby="results-title">
-              <div class="panel-head results-head">
-                <h2 id="results-title">If you sell</h2>
-                <span class="tag" id="term-tag"></span>
-              </div>
-              <fieldset class="wash" id="wash-box">
-                <legend>Wash sale check</legend>
-                <p id="wash-window"></p>
-                <div class="seg">
-                  <label>
-                    <input type="radio" name="washSale" value="unreviewed" />
-                    <span>Not checked</span>
-                  </label>
-                  <label>
-                    <input type="radio" name="washSale" value="none" />
-                    <span>None found</span>
-                  </label>
-                  <label>
-                    <input type="radio" name="washSale" value="known" />
-                    <span>Known wash sale</span>
-                  </label>
-                </div>
-              </fieldset>
-              <div class="metricstrip">
-                <div class="metric">
-                  <span id="unrealized-label"></span>
-                  <strong id="unrealized"></strong>
-                </div>
-                <div class="metric">
-                  <span id="realized-label"></span>
-                  <strong id="realized"></strong>
-                </div>
-                <div class="metric">
-                  <span id="tax-label"></span>
-                  <strong id="tax"></strong>
-                  <em id="tax-note"></em>
-                </div>
-              </div>
-              <div class="flow" id="flow">
-                <h3 id="flow-title"></h3>
-                <p id="flow-note"></p>
-                <div class="flow-chart" id="flow-chart"></div>
-              </div>
-              <p class="explain-box" id="summary" role="status"></p>
-            </section>
+          <div class="results-column" id="results">
             <section class="panel" id="compare">
-              <div class="panel-head">
-                <h2 id="compare-title"></h2>
+              <div class="panel-head results-head">
+                <div>
+                  <h2 id="compare-title"></h2>
+                  <p id="condition"><a href="#wash-box">If no wash sale applies</a></p>
+                </div>
+                <span class="tag" id="term-tag"></span>
               </div>
               <div class="taxbars">
                 <span>Hold</span>
@@ -451,6 +410,50 @@
                   <tbody id="compare-rows"></tbody>
                 </table>
               </details>
+            </section>
+            <section class="panel">
+              <div class="flow" id="flow">
+                <h3 id="flow-title"></h3>
+                <p id="flow-note"></p>
+                <div class="flow-chart" id="flow-chart"></div>
+              </div>
+              <p class="explain-box" id="summary" role="status"></p>
+              <div class="metricstrip">
+                <div class="metric">
+                  <span id="unrealized-label"></span>
+                  <strong id="unrealized"></strong>
+                </div>
+                <div class="metric">
+                  <span id="realized-label"></span>
+                  <strong id="realized"></strong>
+                </div>
+                <div class="metric">
+                  <span id="tax-label"></span>
+                  <strong id="tax"></strong>
+                  <em id="tax-note"></em>
+                </div>
+              </div>
+            </section>
+            <section class="panel" id="wash-box" aria-labelledby="wash-title">
+              <div class="panel-head"><h2 id="wash-title">If you sell</h2></div>
+              <fieldset class="wash">
+                <legend>Wash sale check</legend>
+                <p id="wash-window"></p>
+                <div class="seg">
+                  <label>
+                    <input type="radio" name="washSale" value="unreviewed" />
+                    <span>Not checked</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="washSale" value="none" />
+                    <span>None found</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="washSale" value="known" />
+                    <span>Known wash sale</span>
+                  </label>
+                </div>
+              </fieldset>
             </section>
           </div>
         </div>

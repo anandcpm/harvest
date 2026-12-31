@@ -139,3 +139,14 @@ test('hold and harvest bars sit on opposite sides of zero', () => {
   assert.equal($('sell-tax').textContent, '−$240');
   assert.equal($('sell-bar').className, 'lowers');
 });
+
+test('results run from comparison to chart to numbers to the wash-sale check', () => {
+  const order = ['compare', 'flow', 'tax', 'wash-box'].map($);
+  for (const [index, element] of order.slice(1).entries())
+    assert.ok(
+      order[index].compareDocumentPosition(element) & window.Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  assert.equal($('condition').hidden, false);
+  chooseWashSale('none');
+  assert.equal($('condition').hidden, true);
+});
