@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Harvest — Plan your tax-loss harvest</title>
+    <meta
+      name="description"
+      content="Model how selling an ETF or mutual fund at a loss could affect your federal taxes."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <a class="brand" href="#planner" aria-label="Harvest home">
+          <span class="brandmark" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12 20v-8M7 20.5h10M12 12.5c0-4-2.6-6-7.5-6 0 4.300 2.700 6.200 7.500 6ZM12 10.500c0-4 2.700-6.300 7.500-6.500.2 4.500-2.500 6.700-7.500 6.500Z"
+              />
+            </svg>
+          </span>
+          <span>Harvest</span>
+        </a>
+        <nav class="navlinks" aria-label="Sections">
+          <a href="#planner">Planner</a>
+          <a href="#portfolio">Portfolio</a>
+          <!-- prettier-ignore -->
+          <a href="#explorer"><span class="wide-label">Fund </span>Explorer</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div data-view="planner">
+        <div class="hero">
+          <div class="hero-copy">
+            <h1 tabindex="-1">Plan your harvest.</h1>
+            <p class="sub">
+              Turn investment losses into tax opportunities. See what selling at a loss could change
+              before you decide.
+            </p>
+            <span class="hero-note">Estimates only · No live trading</span>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 520 260" preserveAspectRatio="xMaxYMax slice">
+              <circle cx="395" cy="72" r="58" fill="#f7e7b9" />
+              <path d="M0 260C90 130 300 110 520 150V260Z" fill="#adcbb0" />
+              <path d="M60 260C170 165 340 160 520 185V260Z" fill="#729d85" />
+              <g transform="translate(205 176) scale(0.7)" fill="#4f8a70">
+                <path d="M-2 0C-3-22-2-40 0-58 2-40 3-22 2 0Z" />
+                <path d="M0-30C-6-50-24-56-42-52-36-34-18-26 0-30Z" />
+                <path d="M0-46C4-68 22-78 42-76 38-56 20-44 0-46Z" />
+              </g>
+              <g transform="translate(300 176) scale(1)" fill="#397461">
+                <path d="M-2 0C-3-22-2-40 0-58 2-40 3-22 2 0Z" />
+                <path d="M0-30C-6-50-24-56-42-52-36-34-18-26 0-30Z" />
+                <path d="M0-46C4-68 22-78 42-76 38-56 20-44 0-46Z" />
+              </g>
+              <g transform="translate(410 184) scale(1.35)" fill="#27654f">
+                <path d="M-2 0C-3-22-2-40 0-58 2-40 3-22 2 0Z" />
+                <path d="M0-30C-6-50-24-56-42-52-36-34-18-26 0-30Z" />
+                <path d="M0-46C4-68 22-78 42-76 38-56 20-44 0-46Z" />
+              </g>
+              <path d="M130 260C240 200 380 196 520 214V260Z" fill="#366d59" />
+            </svg>
+          </div>
+        </div>
+        <noscript><p class="notice">Harvest needs JavaScript to calculate estimates.</p></noscript>
+        <div class="workspace">
+          <form class="panel" id="planner-form" novalidate autocomplete="off">
+            <div class="panel-head">
+              <h2>Your numbers</h2>
+              <p>This is a made-up example. Change any value to try your own.</p>
+              <div class="examples" role="group" aria-label="Load an example">
+                <span>Try:</span>
+                <button type="button" data-example="longGains">Long-term gains</button>
+                <button type="button" data-example="shortGains">Short-term gains</button>
+                <button type="button" data-example="noGains">No gains</button>
+              </div>
+            </div>
+            <div class="inputs">
+              <fieldset>
+                <legend>Your holding</legend>
+                <div class="fieldgrid">
+                  <div class="field">
+                    <label for="ticker">Ticker</label>
+                    <div class="inputwrap">
+                      <input
+                        id="ticker"
+                        name="ticker"
+                        type="text"
+                        maxlength="12"
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="fundName">Fund name</label>
+                    <div class="inputwrap">
+                      <input
+                        id="fundName"
+                        name="fundName"
+                        type="text"
+                        maxlength="60"
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="fundType">Fund type</label>
+                    <select id="fundType" name="fundType">
+                      <option value="ETF">ETF</option>
+                      <option value="mutualFund">Mutual fund</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="accountType">Account</label>
+                    <select id="accountType" name="accountType">
+                      <option value="taxable">Taxable</option>
+                      <option value="retirement">Retirement</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="shares">Shares you own</label>
+                    <div class="inputwrap">
+                      <input
+                        id="shares"
+                        name="shares"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        aria-describedby="shares-error"
+                      />
+                    </div>
+                    <p class="error" id="shares-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="acquiredOn">Purchase trade date</label>
+                    <div class="inputwrap">
+                      <input
+                        id="acquiredOn"
+                        name="acquiredOn"
+                        type="date"
+                        aria-describedby="acquiredOn-error"
+                      />
+                    </div>
+                    <p class="error" id="acquiredOn-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="adjustedBasisPerShare">Cost basis per share</label>
+                    <div class="inputwrap">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="adjustedBasisPerShare"
+                        name="adjustedBasisPerShare"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        aria-describedby="adjustedBasisPerShare-error"
+                      />
+                    </div>
+                    <p class="error" id="adjustedBasisPerShare-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="currentPrice">Current price</label>
+                    <div class="inputwrap">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="currentPrice"
+                        name="currentPrice"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        aria-describedby="currentPrice-error"
+                      />
+                    </div>
+                    <p class="error" id="currentPrice-error" hidden></p>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>The sale you’re considering</legend>
+                <div class="fieldgrid">
+                  <div class="field">
+                    <label for="sharesToSell">Shares to sell</label>
+                    <div class="inputwrap">
+                      <input
+                        id="sharesToSell"
+                        name="sharesToSell"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        aria-describedby="sharesToSell-error"
+                      />
+                    </div>
+                    <p class="error" id="sharesToSell-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="saleDate">Sale trade date</label>
+                    <div class="inputwrap">
+                      <input
+                        id="saleDate"
+                        name="saleDate"
+                        type="date"
+                        aria-describedby="saleDate-error"
+                      />
+                    </div>
+                    <p class="error" id="saleDate-error" hidden></p>
+                  </div>
+                  <p class="hint full" id="term-hint"></p>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Your other gains this year</legend>
+                <p class="hint group-note">
+                  Net gains already realized from other sales. Enter a net loss as a negative
+                  number.
+                </p>
+                <div class="fieldgrid">
+                  <div class="field">
+                    <label for="otherShortNet">Short-term gains</label>
+                    <div class="inputwrap">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="otherShortNet"
+                        name="otherShortNet"
+                        type="number"
+                        step="any"
+                        aria-describedby="otherShortNet-error"
+                      />
+                    </div>
+                    <p class="error" id="otherShortNet-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="otherLongNet">Long-term gains</label>
+                    <div class="inputwrap">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="otherLongNet"
+                        name="otherLongNet"
+                        type="number"
+                        step="any"
+                        aria-describedby="otherLongNet-error"
+                      />
+                    </div>
+                    <p class="error" id="otherLongNet-error" hidden></p>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Your tax rates</legend>
+                <p class="hint group-note">
+                  Your federal marginal rates. Short-term gains are taxed at the ordinary rate.
+                </p>
+                <div class="fieldgrid">
+                  <div class="field full">
+                    <label for="filingStatus">Filing status</label>
+                    <select id="filingStatus" name="filingStatus">
+                      <option value="single">Single</option>
+                      <option value="joint">Married filing jointly</option>
+                      <option value="separate">Married filing separately</option>
+                      <option value="headOfHousehold">Head of household</option>
+                      <option value="qualifyingSurvivingSpouse">Qualifying surviving spouse</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="ordinaryRate">Ordinary income rate</label>
+                    <div class="inputwrap">
+                      <input
+                        id="ordinaryRate"
+                        name="ordinaryRate"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        max="100"
+                        aria-describedby="ordinaryRate-error"
+                      />
+                      <span aria-hidden="true">%</span>
+                    </div>
+                    <p class="error" id="ordinaryRate-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="longTermRate">Long-term gains rate</label>
+                    <div class="inputwrap">
+                      <input
+                        id="longTermRate"
+                        name="longTermRate"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        max="100"
+                        aria-describedby="longTermRate-error"
+                      />
+                      <span aria-hidden="true">%</span>
+                    </div>
+                    <p class="error" id="longTermRate-error" hidden></p>
+                  </div>
+                </div>
+              </fieldset>
+              <details id="more-inputs">
+                <summary>Carryforwards and selling costs</summary>
+                <div class="fieldgrid">
+                  <div class="field">
+                    <label for="priorShortLoss">Short-term loss carried in</label>
+                    <div class="inputwrap">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="priorShortLoss"
+                        name="priorShortLoss"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        aria-describedby="priorShortLoss-error"
+                      />
+                    </div>
+                    <p class="error" id="priorShortLoss-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="priorLongLoss">Long-term loss carried in</label>
+                    <div class="inputwrap">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="priorLongLoss"
+                        name="priorLongLoss"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        aria-describedby="priorLongLoss-error"
+                      />
+                    </div>
+                    <p class="error" id="priorLongLoss-error" hidden></p>
+                  </div>
+                  <div class="field full">
+                    <label for="sellingCosts">Selling costs</label>
+                    <div class="inputwrap">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="sellingCosts"
+                        name="sellingCosts"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="0"
+                        aria-describedby="sellingCosts-error"
+                      />
+                    </div>
+                    <p class="error" id="sellingCosts-error" hidden></p>
+                  </div>
+                  <p class="hint full">
+                    Enter unused losses from earlier years as positive numbers. Leave them out of
+                    this year’s gains above.
+                  </p>
+                </div>
+              </details>
+              <div class="actions">
+                <button type="button" class="btn secondary" id="clear">Clear all</button>
+                <button type="button" class="btn secondary" id="reset">Reset example</button>
+              </div>
+            </div>
+            <a class="peek" href="#results">
+              <span id="peek-label"></span>
+              <strong id="peek-value"></strong>
+            </a>
+          </form>
+          <div class="results-column">
+            <section class="panel" id="results" aria-labelledby="results-title">
+              <div class="panel-head results-head">
+                <h2 id="results-title">If you sell</h2>
+                <span class="tag" id="term-tag"></span>
+              </div>
+              <fieldset class="wash" id="wash-box">
+                <legend>Have you checked for a wash sale?</legend>
+                <p id="wash-window"></p>
+                <div class="seg">
+                  <label>
+                    <input type="radio" name="washSale" value="unreviewed" />
+                    <span>Not reviewed</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="washSale" value="none" />
+                    <span>None found</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="washSale" value="known" />
+                    <span>Known wash sale</span>
+                  </label>
+                </div>
+                <p class="wash-status" id="wash-status"></p>
+              </fieldset>
+              <div class="metricstrip">
+                <div class="metric">
+                  <span id="unrealized-label"></span>
+                  <strong id="unrealized"></strong>
+                </div>
+                <div class="metric">
+                  <span id="realized-label"></span>
+                  <strong id="realized"></strong>
+                </div>
+                <div class="metric">
+                  <span id="tax-label"></span>
+                  <strong id="tax"></strong>
+                  <em id="tax-note"></em>
+                </div>
+              </div>
+              <p class="explain-box" id="summary" role="status"></p>
+              <div class="waterfall" id="waterfall">
+                <h3 id="waterfall-title"></h3>
+                <ol id="waterfall-rows"></ol>
+              </div>
+            </section>
+            <section class="panel" id="compare">
+              <div class="panel-head">
+                <h2>Hold or harvest</h2>
+                <p id="compare-intro"></p>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">This tax year</th>
+                    <th scope="col">Hold</th>
+                    <th scope="col">Sell</th>
+                    <th scope="col">Difference</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-rows"></tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+        <section class="section" id="figures">
+          <div class="section-head"><h2>Four numbers, four meanings</h2></div>
+          <div class="four">
+            <div class="panel scenario">
+              <h3>Sale proceeds</h3>
+              <strong class="figure" id="fig-proceeds"></strong>
+              <p>Cash from the sale, after costs. This is your own money coming back.</p>
+            </div>
+            <div class="panel scenario">
+              <h3>Harvested loss</h3>
+              <strong class="figure" id="fig-loss"></strong>
+              <p>
+                How far proceeds fall below your cost basis. This is what goes on your tax return.
+              </p>
+            </div>
+            <div class="panel scenario">
+              <h3>Tax reduction</h3>
+              <strong class="figure" id="fig-tax"></strong>
+              <p>
+                The estimated change in this year’s federal tax. It is a fraction of the loss, not
+                the whole amount.
+              </p>
+            </div>
+            <div class="panel scenario">
+              <h3>Added carryforward</h3>
+              <strong class="figure" id="fig-carry"></strong>
+              <p>Loss left for future years. It is not a tax saving until it offsets something.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <details class="panel more">
+            <summary>What this estimate assumes</summary>
+            <ul>
+              <li>
+                You have enough ordinary taxable income to use the full deduction. If your taxable
+                income is low or negative, the deduction may be worth less and the carryforward may
+                be larger.
+              </li>
+              <li>The rates you enter apply to every dollar. Harvest doesn’t work out brackets.</li>
+              <li>
+                Short-term means held one year or less. Holding periods run from the day after the
+                purchase trade date through the sale trade date.
+              </li>
+              <li>
+                For shares bought on the last day of a month, Harvest uses the stricter reading:
+                they become long-term on the first day of the month, one year on.
+              </li>
+              <li>
+                Net losses can reduce ordinary income by up to $3,000 a year, or $1,500 if married
+                filing separately. Short-term losses are used first.
+              </li>
+              <li>
+                State tax, the net investment income tax, special-rate assets and basis adjustments
+                are not included.
+              </li>
+              <li>
+                The rules follow IRS Publication 550 for 2025 returns, the latest edition available
+                when Harvest was built.
+              </li>
+            </ul>
+          </details>
+        </section>
+        <section class="section risk">
+          <h2>Before you sell</h2>
+          <ul>
+            <li>
+              <strong>Check every account for wash sales.</strong>
+              Buying a substantially identical investment within 30 days before or after the sale
+              can disallow the loss. That includes reinvested dividends, IRA purchases and your
+              spouse’s purchases.
+            </li>
+            <li>
+              <strong>Harvesting may only delay the tax.</strong>
+              If you buy a replacement at a lower price, its lower cost basis can mean a larger
+              taxable gain later.
+            </li>
+            <li>
+              <strong>A replacement can behave differently.</strong>
+              Another fund may change your risk, costs and returns.
+            </li>
+            <li>
+              <strong>Put the investment decision first.</strong>
+              A tax benefit alone is rarely a good reason to sell.
+            </li>
+          </ul>
+        </section>
+        <div class="sources">
+          Learn more:
+          <a href="https://www.irs.gov/publications/p550" target="_blank" rel="noopener">
+            IRS Publication 550
+          </a>
+          <a href="https://www.irs.gov/taxtopics/tc409" target="_blank" rel="noopener">
+            IRS Topic 409
+          </a>
+          <a
+            href="https://www.fidelity.com/viewpoints/active-investor/tax-loss-harvesting-using-ETFs"
+            target="_blank"
+            rel="noopener"
+          >
+            Fidelity on tax-loss harvesting
+          </a>
+        </div>
+      </div>
+      <div data-view="portfolio" hidden>
+        <section class="panel soon">
+          <span class="tag">Planned for Phase 2</span>
+          <h1 tabindex="-1">Portfolio</h1>
+          <p class="sub">
+            Keep your holdings and tax lots in one place, then open any lot in the Planner. This
+            isn’t available yet.
+          </p>
+          <ul>
+            <li>Add holdings and individual tax lots by hand</li>
+            <li>See unrealized gains and losses for each lot</li>
+            <li>Import and export a CSV file</li>
+          </ul>
+          <a class="btn primary" href="#planner">Open the Planner</a>
+        </section>
+      </div>
+      <div data-view="explorer" hidden>
+        <section class="panel soon">
+          <span class="tag">Planned for Phase 3</span>
+          <h1 tabindex="-1">Fund Explorer</h1>
+          <p class="sub">
+            Research possible replacement funds side by side. This isn’t available yet.
+          </p>
+          <ul>
+            <li>Compare funds by index, holdings overlap and expense ratio</li>
+            <li>See the source and date for every figure</li>
+            <li>Work through a wash-sale checklist</li>
+          </ul>
+          <a class="btn primary" href="#planner">Open the Planner</a>
+        </section>
+      </div>
+      <footer>
+        Harvest by Anew · For education only. Not tax, legal or investment advice. Your numbers stay
+        in this page and are gone when you close or refresh it.
+      </footer>
+    </main>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
