@@ -22,9 +22,25 @@ const chooseWashSale = (value) => {
   fire(choice, 'change');
 };
 
-beforeEach(() => $('reset').click());
+/** Loads an example, then prices it at a $3,000 loss: 100 shares, $100 basis, $70 price. */
+const loadLoss = (name = 'longGains') => {
+  document.querySelector(`[data-example="${name}"]`).click();
+  type('adjustedBasisPerShare', '100');
+  type('currentPrice', '70');
+};
 
-test('starts with the $540 example, conditional on a wash-sale review', () => {
+beforeEach(() => loadLoss());
+
+test('starts with VTI at a $350 basis and $250 price, a $10,000 loss', () => {
+  $('reset').click();
+  assert.equal($('ticker').value, 'VTI');
+  assert.equal($('adjustedBasisPerShare').value, '350');
+  assert.equal($('currentPrice').value, '250');
+  assert.equal(text('realized'), '$10,000');
+  assert.equal(text('tax'), '$1,020');
+});
+
+test('a $3,000 loss gives $540, conditional on a wash-sale review', () => {
   assert.equal(text('realized'), '$3,000');
   assert.equal(text('tax'), '$540');
   assert.equal(text('tax-note'), 'If the loss is deductible');
@@ -35,7 +51,7 @@ test('starts with the $540 example, conditional on a wash-sale review', () => {
 });
 
 test('short-term gains have their own input and a higher-value example', () => {
-  document.querySelector('[data-example="shortGains"]').click();
+  loadLoss('shortGains');
   assert.equal($('otherShortNet').value, '2000');
   assert.equal($('otherLongNet').value, '0');
   assert.equal(text('tax'), '$720');
@@ -59,7 +75,7 @@ test('invalid and blank inputs show an error and no estimate', () => {
     ['ordinaryRate', '140'],
     ['sellingCosts', '-5'],
   ]) {
-    $('reset').click();
+    loadLoss();
     type(id, value);
     assert.equal($(`${id}-error`).hidden, false, id);
     assert.equal(text('tax'), '—', id);
@@ -78,7 +94,7 @@ test('a known wash sale and a retirement account show no estimate', () => {
   chooseWashSale('known');
   assert.equal(text('tax'), '—');
   assert.match(text('summary'), /disallow/);
-  $('reset').click();
+  loadLoss();
   type('accountType', 'retirement');
   assert.equal(text('tax'), '—');
   assert.match(text('summary'), /retirement account/);

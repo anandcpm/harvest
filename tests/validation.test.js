@@ -24,7 +24,7 @@ const invalid = [
   ['blank price', change({}, { currentPrice: NaN }), 'currentPrice'],
   ['infinite gains', change({ otherLongNet: Infinity }), 'otherLongNet'],
   ['negative carryforward', change({ priorShortLoss: -1 }), 'priorShortLoss'],
-  ['costs above proceeds', change({ sellingCosts: 7000.01 }), 'sellingCosts'],
+  ['costs above proceeds', change({ sellingCosts: 7000.01 }, { currentPrice: 70 }), 'sellingCosts'],
   ['rate above 100%', change({ ordinaryRate: 1.01 }), 'ordinaryRate'],
   ['negative rate', change({ longTermRate: -0.01 }), 'longTermRate'],
   ['impossible date', change({ saleDate: '2025-02-30' }), 'saleDate'],

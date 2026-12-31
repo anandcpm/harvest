@@ -80,8 +80,8 @@ test('spec: a $2,000 long-term gain costs an estimated $300', () => {
 
 test('the preloaded examples give the documented results', () => {
   const reduction = (name) => evaluate(exampleScenario(TODAY, name), 'none').estimate.taxReduction;
-  assert.equal(reduction('longGains'), 54000);
-  assert.equal(reduction('shortGains'), 72000);
+  assert.equal(reduction('longGains'), 102000);
+  assert.equal(reduction('shortGains'), 120000);
   assert.equal(reduction('noGains'), 72000);
 });
 

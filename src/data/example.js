@@ -1,7 +1,7 @@
 /** @typedef {'longGains' | 'shortGains' | 'noGains'} ExampleName */
 
 /**
- * A made-up ETF bought two years before the sale. The sale date is today, so the example never
+ * An illustrative VTI holding, with made-up prices, bought two years before the sale. The sale date is today, so the example never
  * goes stale.
  *
  * @param {string} today
@@ -13,14 +13,14 @@ export function exampleScenario(today, name = 'longGains') {
   return {
     lot: {
       id: 'example',
-      ticker: 'SAMPLE',
-      name: 'Sample Market ETF',
+      ticker: 'VTI',
+      name: 'Vanguard Total Stock Market ETF',
       fundType: 'ETF',
       accountType: 'taxable',
       acquiredOn: boughtOn.replace('-02-29', '-02-28'),
       shares: 100,
-      adjustedBasisPerShare: 100,
-      currentPrice: 70,
+      adjustedBasisPerShare: 350,
+      currentPrice: 250,
     },
     saleDate: today,
     sharesToSell: 100,
