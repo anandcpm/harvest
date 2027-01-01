@@ -2,6 +2,8 @@
 
 Turn investment losses into tax opportunities.
 
+**Try it:** https://anandcpm.github.io/harvest/
+
 An educational, browser-based planner that estimates how selling an ETF or mutual fund at a loss could change your US federal tax. It compares holding with selling, shows where the loss goes, and works out what carries forward. Design follows [Vest](https://github.com/anandcpm/vest).
 
 ## Run locally
@@ -22,6 +24,10 @@ npm run check
 ```
 
 This checks formatting and types, then runs the tests. The tests cover every calculation scenario in the technical specification, plus the page itself.
+
+## Publish
+
+Every pull request runs these checks. Merging to `main` runs them again, then publishes the page to GitHub Pages if they pass.
 
 ## How it is organized
 
